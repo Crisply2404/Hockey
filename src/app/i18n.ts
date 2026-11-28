@@ -43,8 +43,8 @@ const zh = {
 };
 
 const en: typeof zh = {
-  solo: 'Versus AI',
-  local: 'Two players',
+  solo: 'Solo',
+  local: 'Duo',
   online: 'Online',
   difficulty: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
   back: 'Back',

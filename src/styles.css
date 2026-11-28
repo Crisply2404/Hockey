@@ -101,23 +101,12 @@ input {
   text-underline-offset: 8px;
 }
 
-.word--large {
-  height: 60px;
-  font-size: clamp(22px, 3.2vw, 30px);
-  font-weight: 900;
-}
-
 .word--small {
   height: 40px;
   padding: 0 10px;
   font-size: 14px;
 }
 
-.word.is-off {
-  color: var(--soft);
-}
-
-.word.is-on,
 .word:focus-visible {
   text-decoration-line: underline;
 }
@@ -272,24 +261,37 @@ input {
   gap: 2px;
 }
 
+/*
+ * 标题和选项排在两列的格子里：第一列只有 H，第二列从冰球 O 开始。
+ * 选项左边那条竖线的中心对准 O 的中心，从 O 的下沿一直垂到最后一个选项。
+ * O 从 0.01em 处开始，宽 0.8em，所以它的中心在第二列的 0.41em 处。
+ */
 .home__content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(28px, 7vh, 64px);
-  padding: 56px;
-  background: radial-gradient(closest-side, var(--paper) 52%, transparent);
+  --title: clamp(54px, 13vw, 128px);
+  --gap: clamp(36px, 8vh, 76px);
+  --row: 62px;
+  --mark: 26px;
+  display: grid;
+  grid-template-columns: auto auto;
+  row-gap: var(--gap);
 }
 
 /* 标题里的 O 是一个慢慢转动的冰球。 */
 .wordmark {
-  display: flex;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
   margin: 0;
-  font-size: clamp(54px, 13vw, 128px);
+  font-size: var(--title);
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.06em;
+}
+
+.wordmark__rest {
+  display: flex;
+  align-items: center;
 }
 
 .wordmark__puck {
@@ -300,14 +302,100 @@ input {
 }
 
 .menu {
+  --axis: calc(var(--title) * 0.41);
+  grid-column: 2;
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  padding-left: calc(var(--axis) + var(--mark) / 2 + 22px);
 }
 
-.levels {
+.menu__line {
+  position: absolute;
+  left: calc(var(--axis) - var(--line) / 2);
+  top: calc(-1 * var(--gap) - var(--title) * 0.1);
+  bottom: calc(var(--row) / 2);
+  width: var(--line);
+  background: var(--faint);
+}
+
+/* 标出当前选项的小冰球。换选项时沿竖线滚过去：一行的距离大约转 280°。 */
+.menu__puck {
+  position: absolute;
+  left: calc(var(--axis) - var(--mark) / 2);
+  top: calc((var(--row) - var(--mark)) / 2);
+  width: var(--mark);
+  height: var(--mark);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: translateY(calc(var(--row) * var(--at))) rotate(calc(var(--at) * 280deg));
+  transition: transform 0.36s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.menu__row {
   display: flex;
-  margin: -6px 0 14px;
+  align-items: center;
+  gap: 22px;
+  height: var(--row);
+}
+
+.menu__item,
+.menu__level {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--soft);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.menu__item {
+  height: 100%;
+  font-size: clamp(21px, 2.4vw, 27px);
+}
+
+.menu__row.is-selected .menu__item,
+.menu__level[aria-checked="true"] {
+  color: var(--ink);
+}
+
+.menu__item:active {
+  transform: scale(0.97);
+}
+
+.menu__levels {
+  display: flex;
+  gap: 16px;
+}
+
+/* 选中的难度前面有一个填满的小圆点，和 AI 球拍中心的圆点一样。 */
+.menu__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.menu__level::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.menu__level[aria-checked="true"]::before {
+  background: currentColor;
+}
+
+@media (hover: hover) {
+  .menu__level:hover {
+    color: var(--ink);
+  }
 }
 
 /* ---------- 比赛画面 ---------- */
@@ -428,7 +516,24 @@ input {
 
 @media (max-width: 520px) {
   .home__content {
-    padding: 32px 0;
+    --row: 54px;
+    --mark: 22px;
+  }
+
+  .menu {
+    padding-left: calc(var(--axis) + var(--mark) / 2 + 16px);
+  }
+
+  .menu__row {
+    gap: 16px;
+  }
+
+  .menu__item {
+    font-size: 20px;
+  }
+
+  .menu__levels {
+    gap: 12px;
   }
 
   .frame {
@@ -444,16 +549,9 @@ input {
   }
 
   .home__content {
-    gap: 12px;
-    padding: 12px 48px;
-  }
-
-  .wordmark {
-    font-size: clamp(40px, 15vh, 72px);
-  }
-
-  .word--large {
-    height: 46px;
+    --title: clamp(40px, 15vh, 72px);
+    --gap: 18px;
+    --row: 44px;
   }
 
   .frame {
@@ -472,5 +570,9 @@ input {
 @media (prefers-reduced-motion: reduce) {
   .wordmark__puck {
     animation: none;
+  }
+
+  .menu__puck {
+    transition: none;
   }
 }
